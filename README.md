@@ -7,7 +7,7 @@ A small MERN app to track internship and job applications: where you applied, th
 ![AppTrack dashboard](docs/screenshots/dashboard.jpg)
 
 ## Features
-- Add, edit and delete applications (company, role, job link, status, applied date, deadline, notes).
+- Add, edit and delete applications (company, role, job link, status, applied date, deadline, follow-up date, notes).
 - Change the status straight from the list; every change is saved in the application's history with a date.
 - Counts per status; click a count to filter the list.
 - "Due in the next 7 days" box for applications still open (Saved or Applied).
@@ -78,7 +78,7 @@ npm run dev               # http://localhost:5173, calls the API through Vite's 
 cd server
 npm test
 ```
-13 API tests run against a throwaway in-memory MongoDB: create, validation errors (missing fields, bad link, unknown status, deadline before applied date), protected fields, status history, filter/search/sort, special characters in search, bad ids and 404s, malformed JSON, delete, summary, health.
+14 API tests run against a throwaway in-memory MongoDB: create, validation errors (missing fields, bad link, unknown status, deadline before applied date), follow-up date (save, change, clear), protected fields, status history, filter/search/sort, special characters in search, bad ids and 404s, malformed JSON, delete, summary, health.
 
 Manually tested in the browser: add with errors shown per field, fix and save, status change and history, search, filter by status, two-step delete.
 
@@ -88,8 +88,15 @@ Manually tested in the browser: add with errors shown per field, fix and save, s
 - **Table row lines broke under the action buttons**, because the cell itself was a flex box. The buttons now sit in a wrapper inside the cell.
 
 ## AI development experience (Code0)
-<!-- TODO (Yugraj): fill this in from your own Code0 sessions in VS Code. 3–5 tasks, each with:
-     what you asked Code0, how it helped, what you checked yourself, and the result. -->
+I used CodeZero (Code0's VS Code extension) on three connected tasks after the first version was built and tested.
+
+| # | What I asked | How it helped | What I checked myself | Result |
+|---|---|---|---|---|
+| 1 | Explain `server/src/middleware/errors.js` | Walked through `HttpError`, `notFound` and `errorHandler`, and which error becomes which status. It then sent three bad requests to the app to test the claims. | Read the table against the code. | It found real gaps: a body over 100 kB and a badly encoded URL (`/api/applications/%ZZ`) return 500 instead of 413/400. Listed under known issues in `docs/PROJECT_STATUS.md`. |
+| 2 | Add a `followUpOn` date to the model and form | Made a written plan first (files, risks, how to verify) and waited for my approval before editing. It caught that the field must also go into `EDITABLE` in the service, or the API silently drops it. | Approved the plan, chose to build on `main`, reviewed the diff (model, service whitelist, form). | Optional "Follow up on" date in the add/edit form; older records need no migration. |
+| 3 | Write a test for it | Wrote the test **before** the feature, so it first failed for the right reason (date dropped, read back as `undefined`). | Ran it before and after the change. | Test saves, changes and clears the date and reads it back with GET each time. 14/14 tests pass; client build passes. |
+
+What I would do differently: CodeZero committed each task with its own author line, so I squashed them into one commit under my account. Next time I would set that up before running tasks.
 
 ## Known limitations
 - Single user, no login: anyone who can reach the API can change the data.

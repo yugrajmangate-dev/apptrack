@@ -27,6 +27,7 @@ const applicationSchema = new mongoose.Schema(
     status: { type: String, enum: { values: STATUSES, message: `Status must be one of: ${STATUSES.join(', ')}` }, default: 'Saved' },
     appliedOn: { type: Date, default: null },
     deadline: { type: Date, default: null },
+    followUpOn: { type: Date, default: null },
     notes: { type: String, trim: true, default: '', maxlength: [2000, 'Notes are too long'] },
     history: { type: [statusChangeSchema], default: [] },
   },

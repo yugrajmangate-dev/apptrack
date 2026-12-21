@@ -44,6 +44,23 @@ test('rejects a deadline before the applied date', async () => {
   assert.equal(res.body.fields.deadline, 'Deadline cannot be before the applied date');
 });
 
+test('saves, changes and clears the follow-up date', async () => {
+  const { body: created } = await api()
+    .post('/api/applications')
+    .send({ ...valid, followUpOn: '2027-01-10' })
+    .expect(201);
+  const url = `/api/applications/${created._id}`;
+  // Read back with GET each time, so the test checks what was stored and not just the reply.
+  const stored = async () => (await api().get(url).expect(200)).body.followUpOn;
+  assert.equal(await stored(), '2027-01-10T00:00:00.000Z');
+
+  await api().patch(url).send({ followUpOn: '2027-01-17' }).expect(200);
+  assert.equal(await stored(), '2027-01-17T00:00:00.000Z');
+
+  await api().patch(url).send({ followUpOn: null }).expect(200);
+  assert.equal(await stored(), null);
+});
+
 test('ignores fields the client may not set', async () => {
   const res = await api()
     .post('/api/applications')

@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { Application, STATUSES } from '../models/Application.js';
 import { HttpError } from '../middleware/errors.js';
 
-const EDITABLE = ['company', 'role', 'link', 'status', 'appliedOn', 'deadline', 'notes'];
+const EDITABLE = ['company', 'role', 'link', 'status', 'appliedOn', 'deadline', 'followUpOn', 'notes'];
 // MongoDB puts empty (null) deadlines first when sorting ascending; `noDeadline` pushes them to the end.
 const SORTS = { deadline: { noDeadline: 1, deadline: 1, createdAt: -1 }, newest: { createdAt: -1 }, company: { company: 1 } };
 

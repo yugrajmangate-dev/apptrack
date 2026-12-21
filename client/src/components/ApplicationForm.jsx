@@ -2,12 +2,20 @@ import { useState } from 'react';
 import { ApiError, STATUSES } from '../api.js';
 import { toInputDate } from '../format.js';
 
-const EMPTY = { company: '', role: '', link: '', status: 'Saved', appliedOn: '', deadline: '', notes: '' };
+const EMPTY = { company: '', role: '', link: '', status: 'Saved', appliedOn: '', deadline: '', followUpOn: '', notes: '' };
 
 /** Used for both adding and editing. `initial` is an existing application when editing. */
 export default function ApplicationForm({ initial, onSave, onCancel }) {
   const [form, setForm] = useState(() =>
-    initial ? { ...EMPTY, ...initial, appliedOn: toInputDate(initial.appliedOn), deadline: toInputDate(initial.deadline) } : EMPTY,
+    initial
+      ? {
+          ...EMPTY,
+          ...initial,
+          appliedOn: toInputDate(initial.appliedOn),
+          deadline: toInputDate(initial.deadline),
+          followUpOn: toInputDate(initial.followUpOn),
+        }
+      : EMPTY,
   );
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -27,7 +35,12 @@ export default function ApplicationForm({ initial, onSave, onCancel }) {
     setSaving(true);
     setMessage('');
     try {
-      const body = { ...form, appliedOn: form.appliedOn || null, deadline: form.deadline || null };
+      const body = {
+        ...form,
+        appliedOn: form.appliedOn || null,
+        deadline: form.deadline || null,
+        followUpOn: form.followUpOn || null,
+      };
       for (const key of ['_id', 'history', 'createdAt', 'updatedAt', '__v']) delete body[key];
       await onSave(body);
     } catch (err) {
@@ -65,6 +78,7 @@ export default function ApplicationForm({ initial, onSave, onCancel }) {
         )}
         {field('appliedOn', 'Applied on', <input type="date" value={form.appliedOn} onChange={set('appliedOn')} />)}
         {field('deadline', 'Deadline', <input type="date" value={form.deadline} onChange={set('deadline')} />)}
+        {field('followUpOn', 'Follow up on', <input type="date" value={form.followUpOn} onChange={set('followUpOn')} />)}
       </div>
       {field('notes', 'Notes', <textarea rows={3} value={form.notes} onChange={set('notes')} />)}
       <div className="actions">
