@@ -26,6 +26,7 @@ export async function list({ status, q, sort = 'deadline' } = {}) {
     if (!STATUSES.includes(status)) throw new HttpError(400, `Status must be one of: ${STATUSES.join(', ')}`);
     filter.status = status;
   }
+  if (q !== undefined && typeof q !== 'string') throw new HttpError(400, 'Search must be a single value');
   if (q && q.trim()) {
     const re = new RegExp(escapeRegex(q.trim()), 'i');
     filter.$or = [{ company: re }, { role: re }];

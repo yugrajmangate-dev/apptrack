@@ -6,7 +6,8 @@ import { createApp } from './app.js';
 try {
   await mongoose.connect(config.mongodbUri, { serverSelectionTimeoutMS: 5000 });
 } catch (err) {
-  console.error(`Could not connect to MongoDB at ${config.mongodbUri}: ${err.message}`);
+  // The address can hold a password, so it is not printed.
+  console.error(`Could not connect to MongoDB: ${err.message}`);
   console.error('Is MongoDB running? See README: "Run MongoDB".');
   process.exit(1);
 }
