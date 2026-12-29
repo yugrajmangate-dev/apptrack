@@ -35,17 +35,15 @@ const applicationSchema = new mongoose.Schema(
 );
 
 // A deadline before the application date is almost always a typing mistake.
-applicationSchema.pre('validate', function checkDates(next) {
+applicationSchema.pre('validate', function checkDates() {
   if (this.appliedOn && this.deadline && this.deadline < this.appliedOn) {
     this.invalidate('deadline', 'Deadline cannot be before the applied date');
   }
-  next();
 });
 
 // Record every status change. 'save' hooks run after validation, so only valid statuses are recorded.
-applicationSchema.pre('save', function recordStatus(next) {
+applicationSchema.pre('save', function recordStatus() {
   if (this.isNew || this.isModified('status')) this.history.push({ status: this.status, at: new Date() });
-  next();
 });
 
 applicationSchema.index({ status: 1, deadline: 1 });
